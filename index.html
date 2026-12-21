@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Checker: CIBIL and Credit Cards</title>
+<meta name="theme-color" content="#00a862">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--card:light-dark(#f4fbf7,#0f2219);--ink:light-dark(#0b0b10,#eef6f1);--mute:light-dark(#4d5a53,#a6b8ad);--g:#00a862;--gd:light-dark(#00804b,#3fd08e);--mist:light-dark(#eafaf2,#123527);--line:light-dark(#d7e8de,#22402f);--accent:#ff8a00;--bad:light-dark(#c62828,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk","Noto Sans Devanagari",system-ui,sans-serif}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding:20px 16px 22px}
+header>div{max-width:720px;margin:auto;display:flex;align-items:center;gap:12px}
+header svg{flex:none}
+header h1{margin:0;font-size:30px;line-height:1.05}
+header p{margin:2px 0 0;opacity:.92;font-size:15px}
+.lang{margin-left:auto;display:flex;border:1.5px solid #fff;border-radius:999px;overflow:hidden;flex:none}
+.lang button{background:none;border:0;color:#fff;padding:8px 12px;min-height:40px;font-weight:600;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--g)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 12px;display:flex;gap:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;background:var(--mist);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--g);color:#fff}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,label.chip:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<header><div>
+<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fff"/><text x="24" y="34" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="28" fill="#00a862">₹</text></svg>
+<span><h1>Card Checker</h1><p data-t="tag">CIBIL and credit card guide</p></span>
+<div class="lang" role="group" aria-label="Language"><button id="lgEn" aria-pressed="true">EN</button><button id="lgHi" aria-pressed="false">हिं</button></div>
+</div></header>
+<nav class="top" id="nav" aria-label="Tools"></nav>
+
+<style>
+main{max-width:720px;margin:auto;padding:16px}
+section.calc{display:none}section.calc.on{display:block}
+section h2{font-size:26px;line-height:1.1;margin:8px 0 4px}
+section>p.sub{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select{width:100%;margin-top:4px;padding:12px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.res{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.big{font-size:40px;line-height:1.05;font-weight:700;color:var(--gd);margin:2px 0 10px;overflow-wrap:anywhere}
+.rows{display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.row b{text-align:right}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 6px;background:var(--mist)}
+.bar i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.win{display:inline-block;background:var(--accent);color:#1b1000;font-weight:700;border-radius:8px;padding:2px 8px;font-size:14px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cmp div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.cmp .big{font-size:26px;margin:4px 0}
+.cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin:10px 0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;padding:0 16px;text-align:center;border:0;width:100%;cursor:pointer;font-size:17px}
+.res a:not(.cta){color:var(--gd);font-weight:600}
+</style>
+<main>
+
+<style>
+.hero{background:var(--mist);border-radius:20px;padding:18px 16px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.hero h2{margin:0;font-size:30px}
+.hero p{margin:6px 0 0;color:var(--mute)}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:17px;margin-bottom:8px;padding:0}
+legend small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+label.chip{position:relative;display:inline-flex;align-items:center;min-height:46px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;background:var(--bg)}
+label.chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+label.chip:has(input:checked){background:var(--g);border-color:var(--g);color:#fff}
+.meter{display:flex;gap:6px;margin:8px 0 4px}
+.meter i{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.lvl{font-size:30px;font-weight:700;font-family:"Space Grotesk","Noto Sans Devanagari",sans-serif}
+.why{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.why li{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:5px solid var(--c)}
+.why b{display:block}
+.offer{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.offer ul{margin:6px 0 0;padding-left:20px}
+.plan{counter-reset:p;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.plan li span{background:var(--g);color:#fff;border-radius:10px;padding:4px 8px;font-weight:700;font-size:13px;white-space:nowrap}
+h3{font-size:19px;margin:18px 0 4px}
+</style>
+<section class="calc" id="check">
+<div class="hero">
+<div><h2 data-t="heroT">Card rejected? Find the card you can get</h2><p data-t="heroS">Answer 6 quick questions. See why banks say no, which cards you can get now, and how to fix your CIBIL score.</p></div>
+<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect x="6" y="22" width="70" height="46" rx="8" fill="#00a862"/><rect x="6" y="32" width="70" height="8" fill="#0b0b10" opacity=".55"/><rect x="14" y="48" width="22" height="6" rx="3" fill="#fff" opacity=".8"/><circle cx="70" cy="66" r="20" fill="#ff8a00"/><path d="M60 66l7 7 13-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<form id="qf"></form>
+<button class="cta" id="goBtn" type="button" data-t="go">Check my chances</button>
+<div id="ckOut"></div>
+</section>
+
+<section class="calc" id="cards">
+<h2 id="allH">All cards</h2>
+<p class="sub" id="allS"></p>
+<div id="allList"></div>
+</section>
+
+<section class="calc" id="privacy">
+<h2>Privacy policy</h2>
+<p class="sub">Card Checker: CIBIL and Credit Cards. Developer: Nitin Bhalla. Last updated: 21 December 2026.</p>
+<h3>What we collect</h3>
+<p>Nothing personal. The app does not ask for your name, phone number, email, PAN, Aadhaar, bank details or CIBIL report. Your answers in the card checker and the numbers you type in the calculators are worked out on your phone and are not sent to us or stored on any server.</p>
+<h3>What is saved on your phone</h3>
+<p>Only your language choice (English or Hindi), so the app opens in the same language next time. You can clear it by clearing the app's data.</p>
+<h3>Links to partner websites</h3>
+<p>The "Apply" buttons open partner websites of banks and card providers through referral links. When you apply there, you share your details with that partner under their own privacy policy, not ours. We may earn a commission if your application is approved. We do not see your application details.</p>
+<h3>Advice</h3>
+<p>Results are general guidance and estimates, not financial, credit or tax advice. Approval is always decided by the bank.</p>
+<h3>Children</h3>
+<p>The app is meant for adults aged 18 and above.</p>
+<h3>Contact</h3>
+<p>For any question about this policy, email: <b id="ppMail">vaishnavi0605@gmail.com</b></p>
+</section>
+
+<section class="calc" id="emi">
+<h2>EMI calculator</h2>
+<p class="sub">Monthly instalment for a home, car or personal loan.</p>
+<div class="grid">
+<label>Loan amount (₹)<input id="emiP" type="number" inputmode="decimal" value="1000000"></label>
+<label>Interest rate (% per year)<input id="emiR" type="number" inputmode="decimal" step="0.05" value="9"></label>
+<label>Tenure (years)<input id="emiN" type="number" inputmode="decimal" value="5"></label>
+</div>
+<div class="res" id="emiOut"></div>
+</section>
+
+<section class="calc" id="sip">
+<h2>SIP calculator</h2>
+<p class="sub">How much your monthly mutual fund SIP can grow to.</p>
+<div class="grid">
+<label>Monthly SIP (₹)<input id="sipP" type="number" inputmode="decimal" value="5000"></label>
+<label>Expected return (% per year)<input id="sipR" type="number" inputmode="decimal" value="12"></label>
+<label>Years<input id="sipN" type="number" inputmode="decimal" value="10"></label>
+<label>Yearly step-up (%)<input id="sipS" type="number" inputmode="decimal" value="0"></label>
+</div>
+<div class="res" id="sipOut"></div>
+</section>
+
+<section class="calc" id="fd">
+<h2>FD & RD calculator</h2>
+<p class="sub">Bank fixed deposit or recurring deposit maturity, compounded quarterly.</p>
+<div class="seg" role="group" aria-label="Deposit type"><button id="fdT1" aria-pressed="true" data-t="fd">FD (one time)</button><button id="fdT2" aria-pressed="false" data-t="rd">RD (monthly)</button></div>
+<div class="grid">
+<label><span id="fdPL">Deposit amount (₹)</span><input id="fdP" type="number" inputmode="decimal" value="100000"></label>
+<label>Interest rate (% per year)<input id="fdR" type="number" inputmode="decimal" step="0.05" value="7"></label>
+<label>Tenure (years)<input id="fdN" type="number" inputmode="decimal" value="3"></label>
+</div>
+<div class="res" id="fdOut"></div>
+</section>
+
+<section class="calc" id="tax">
+<h2>Income tax: new vs old</h2>
+<p class="sub">FY 2026-27 slabs for salaried people below 60. See which regime saves you more.</p>
+<div class="grid">
+<label>Yearly salary (₹)<input id="txS" type="number" inputmode="decimal" value="1500000"></label>
+<label>80C investments (₹, max 1.5 lakh)<input id="tx80c" type="number" inputmode="decimal" value="150000"></label>
+<label>Health insurance 80D (₹)<input id="tx80d" type="number" inputmode="decimal" value="25000"></label>
+<label>HRA, home loan interest, others (₹)<input id="txOth" type="number" inputmode="decimal" value="0"></label>
+</div>
+<div class="res" id="txOut"></div>
+</section>
+
+<section class="calc" id="salary">
+<h2>Salary in-hand</h2>
+<p class="sub">From your yearly CTC to the money that reaches your bank each month (new regime).</p>
+<div class="grid">
+<label>Yearly CTC (₹)<input id="slC" type="number" inputmode="decimal" value="800000"></label>
+<label>Basic as % of CTC<input id="slB" type="number" inputmode="decimal" value="40"></label>
+<label>Professional tax (₹ per month)<input id="slPT" type="number" inputmode="decimal" value="200"></label>
+<label>PF<select id="slPF"><option value="1">Yes, 12% of basic</option><option value="0">No PF</option></select></label>
+</div>
+<div class="res" id="slOut"></div>
+</section>
+
+</main>
+
+<style>
+footer{max-width:720px;margin:8px auto 0;padding:0 16px 24px;color:var(--mute);font-size:13px}
+footer a{color:var(--gd);font-weight:600}
+</style>
+<footer>
+<p data-t="foot">Results are general guidance and estimates, not financial or tax advice. Each bank decides approval by its own rules.</p>
+<p data-t="aff">Apply buttons are referral links: we may earn a commission from the partner if your card is approved, at no extra cost to you.</p>
+<p><a href="#privacy" data-t="privL">Privacy policy</a></p>
+</footer>
+
+<script>
+{
+const LINKS = {
+  first:  "https://wee.bnking.in/c/ZDQ4M2U3O",
+  sbi:    "https://wee.bnking.in/c/N2E5YTExZ",
+  idfc:   "https://wee.bnking.in/c/YjQyMDRiY",
+  axis:   "https://wee.bnking.in/c/NzNmNTY0M",
+  salaryse:"https://wee.bnking.in/c/OGQ1ZjY1Z",
+  hdfcbiz:"https://wee.bnking.in/c/NzY3YzgyN",
+  pixel:  "https://wee.bnking.in/c/OTYxYWIxO",
+  demat:  ""
+};
+const CARDLIST={
+  first:{en:["ZET FD Credit Card","Backed by your own FD. Usually no salary proof or CIBIL history needed. Lifetime free. Best first card to build your score.",[]],hi:["ZET FD क्रेडिट कार्ड","आपकी अपनी FD पर। आमतौर पर सैलरी स्लिप या CIBIL हिस्ट्री नहीं चाहिए। लाइफटाइम फ्री। स्कोर बनाने के लिए सबसे अच्छा पहला कार्ड।",[]]},
+  sbi:{en:["SBI Flipkart Credit Card","For online shoppers.",["7.5% cashback on Myntra","5% cashback on Flipkart purchases","Up to 12% cashback on Cleartrip flight bookings"]],hi:["SBI Flipkart क्रेडिट कार्ड","ऑनलाइन शॉपिंग करने वालों के लिए।",["Myntra पर 7.5% कैशबैक","Flipkart खरीदारी पर 5% कैशबैक","Cleartrip फ्लाइट बुकिंग पर 12% तक कैशबैक"]]},
+  pixel:{en:["HDFC Bank PIXEL Credit Card","Cashback on what you use most.",["5% cashback on 2 category packs you choose (Zomato, Nykaa, Myntra, MakeMyTrip and more)","3% cashback on one of Amazon, Flipkart or PayZapp","1% unlimited cashback on UPI and all spends"]],hi:["HDFC Bank PIXEL क्रेडिट कार्ड","जहाँ सबसे ज़्यादा खर्च, वहाँ कैशबैक।",["अपनी पसंद के 2 कैटेगरी पैक पर 5% कैशबैक (Zomato, Nykaa, Myntra, MakeMyTrip आदि)","Amazon, Flipkart या PayZapp में से एक पर 3% कैशबैक","UPI और सभी खर्च पर 1% अनलिमिटेड कैशबैक"]]},
+  idfc:{en:["IDFC FIRST Bank Credit Card","Lifetime free, good all-rounder.",["10X reward points that never expire","Interest-free ATM cash withdrawal for up to 48 days","Discounts on shopping, dining and movies"]],hi:["IDFC FIRST Bank क्रेडिट कार्ड","लाइफटाइम फ्री, हर काम के लिए अच्छा।",["10X रिवॉर्ड पॉइंट जो कभी एक्सपायर नहीं होते","ATM से कैश निकालने पर 48 दिन तक ब्याज नहीं","शॉपिंग, खाने और मूवी पर छूट"]]},
+  salaryse:{en:["SalarySe Level UP Credit Card","For people who travel.",["Up to 25 reward points per ₹100","1 free airport lounge visit every month","Annual fee waived on ₹2 lakh yearly spend"]],hi:["SalarySe Level UP क्रेडिट कार्ड","यात्रा करने वालों के लिए।",["हर ₹100 पर 25 तक रिवॉर्ड पॉइंट","हर महीने 1 फ्री एयरपोर्ट लाउंज","साल में ₹2 लाख खर्च पर सालाना फीस माफ़"]]},
+  axis:{en:["Axis Bank Credit Cards","Many cards to choose from.",["Welcome offers","Amazon vouchers","Big rewards and fast processing"]],hi:["Axis Bank क्रेडिट कार्ड","चुनने के लिए कई कार्ड।",["वेलकम ऑफ़र","Amazon वाउचर","बड़े रिवॉर्ड और जल्दी प्रोसेसिंग"]]},
+  hdfcbiz:{en:["HDFC Bank Biz Credit Cards","For business owners and business expenses.",["Welcome vouchers","Domestic and international airport lounge access","Extra reward points"]],hi:["HDFC Bank Biz क्रेडिट कार्ड","बिज़नेस वालों और बिज़नेस खर्च के लिए।",["वेलकम वाउचर","देश-विदेश में एयरपोर्ट लाउंज","ज़्यादा रिवॉर्ड पॉइंट"]]}
+};
+
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+const inr=x=>"₹"+Math.round(x).toLocaleString("en-IN");
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+const bar=(parts)=>{const t=parts.reduce((s,p)=>s+p[1],0)||1;return `<div class="bar">${parts.map(p=>`<i style="width:${p[1]/t*100}%;background:${p[2]}"></i>`).join("")}</div><div class="key">${parts.map(p=>`<span style="--c:${p[2]}">${p[0]}</span>`).join("")}</div>`};
+const G="var(--g)",A="var(--accent)",M="#7fd3ab";
+
+let lang="en";try{lang=localStorage.getItem("pc-lang")||"en"}catch(e){}
+
+const T={
+en:{tag:"CIBIL and credit card guide",heroT:"Card rejected? Find the card you can get",heroS:"Answer 6 quick questions. See why banks say no, which cards you can get now, and how to fix your CIBIL score.",go:"Check my chances",foot:"Results are general guidance and estimates, not financial or tax advice. Each bank decides approval by its own rules.",aff:"Apply buttons are referral links: we may earn a commission from the partner if your card is approved, at no extra cost to you.",privL:"Privacy policy",
+ tabs:{check:"Card checker",cards:"All cards",emi:"EMI",sip:"SIP",fd:"FD / RD",tax:"Income tax",salary:"Salary"},
+ q:[
+  ["inc","Monthly income",["Below ₹15,000","₹15,000 – 25,000","₹25,000 – 50,000","Above ₹50,000"]],
+  ["work","What do you do?",["Salaried job","Business / self-employed","Student","Homemaker / no income proof"]],
+  ["cibil","Your CIBIL score","Free to check on the CIBIL website or many UPI apps",["Never had a loan or card","Below 650","650 – 749","750 or above","Don't know"]],
+  ["miss","Missed any EMI or card bill in the last 12 months?",["No, never","1 – 2 times","Many times / loan settled"]],
+  ["apps","Applied for cards or loans in the last 3 months?",["None","1 – 2 times","3 or more times"]],
+  ["spend","You spend most on",["Online shopping","Bills & groceries","Fuel","Travel"]]],
+ pick:"Please answer all the questions above.",
+ chance:"Chance of getting a regular credit card",lv:["Low","Medium","Good","High"],
+ whyH:"Why banks may say no",noIssue:"No big problems found. Banks should see you as a safe customer.",
+ r:{inc0:["Income is below most banks' minimum","Many regular cards ask for about ₹15,000–25,000 a month or more."],
+    inc1:["Income is at the low end","Some cards will approve you, premium cards usually won't."],
+    noproof:["No regular income proof","Banks want a salary slip or ITR. Without it, regular cards are hard to get."],
+    self:["Self-employed needs ITR","Banks usually ask for 1–2 years of ITR from business owners."],
+    nohist:["No credit history","With no loan or card yet, banks can't judge how you repay. This is the most common reason for first-time rejection."],
+    low:["Low CIBIL score","Below 650 is seen as risky. Most banks reject it."],
+    mid:["CIBIL score is average","650–749 works for some cards. 750+ gets the best ones."],
+    unk:["CIBIL score unknown","Check it for free first, so you know where you stand."],
+    miss1:["Recent missed payment","Even one late EMI or bill pulls your score down for months."],
+    miss2:["Many missed payments or a settled loan","Banks see this as high risk. Fix this first."],
+    apps1:["Recent applications","Each application is checked on your report and lowers the score a little."],
+    apps2:["Too many applications","3 or more in a short time looks desperate to banks. Stop applying for 6 months."]},
+ recH:"Cards you can get now",apply:"Apply now",tryAlso:"You can also try:",allH:"All cards",allS:"Compare cards and apply online. 100% online process, minimal documents.",
+ fdBack:"Easy backup option:",
+ offerNote:"Benefits as per the card offer; terms and conditions apply.",
+ later:"Apply for a regular card after following the plan below for 6 months.",
+ good:"You can apply for a regular card. Pick one that matches your spending.",
+ planH:"Your 6-month CIBIL plan",
+ plan:[["Week 1","Check your free CIBIL report. Raise a dispute for any wrong entry."],["Month 1","Get an FD-backed card and put one small bill on it, like your mobile recharge."],["Every month","Use less than 30% of your card limit and pay the full bill before the due date. Turn on autopay."],["Months 1–6","Don't apply for any new card or loan. Pay any old dues first."],["Month 6","Check your score again. At 700+ you can apply for a regular card."]],
+ tipH:"Keep your score high",tip:"Pay the full bill on time every month, use under 30% of the limit, and don't apply for many cards at once."},
+hi:{tag:"CIBIL और क्रेडिट कार्ड गाइड",heroT:"कार्ड रिजेक्ट हुआ? जानिए कौन सा कार्ड मिलेगा",heroS:"6 आसान सवालों के जवाब दें। जानिए बैंक मना क्यों करता है, अभी कौन से कार्ड मिल सकते हैं, और CIBIL स्कोर कैसे सुधारें।",go:"मेरे चांस देखें",foot:"ये नतीजे सामान्य जानकारी और अनुमान हैं, वित्तीय या टैक्स सलाह नहीं। हर बैंक अपने नियमों से मंज़ूरी देता है।",aff:"अप्लाई बटन रेफ़रल लिंक हैं: कार्ड मंज़ूर होने पर हमें पार्टनर से कमीशन मिल सकता है, आपको कोई अतिरिक्त खर्च नहीं।",privL:"प्राइवेसी पॉलिसी",
+ tabs:{check:"कार्ड चेकर",cards:"सभी कार्ड",emi:"EMI",sip:"SIP",fd:"FD / RD",tax:"इनकम टैक्स",salary:"सैलरी"},
+ q:[
+  ["inc","महीने की आमदनी",["₹15,000 से कम","₹15,000 – 25,000","₹25,000 – 50,000","₹50,000 से ज़्यादा"]],
+  ["work","आप क्या करते हैं?",["नौकरी (सैलरी)","बिज़नेस / खुद का काम","स्टूडेंट","गृहिणी / आय का सबूत नहीं"]],
+  ["cibil","आपका CIBIL स्कोर","CIBIL वेबसाइट या कई UPI ऐप पर मुफ़्त में देखें",["कभी लोन या कार्ड नहीं लिया","650 से कम","650 – 749","750 या ज़्यादा","पता नहीं"]],
+  ["miss","पिछले 12 महीनों में कोई EMI या कार्ड बिल छूटा?",["नहीं, कभी नहीं","1 – 2 बार","कई बार / लोन सेटल किया"]],
+  ["apps","पिछले 3 महीनों में कार्ड या लोन के लिए अप्लाई किया?",["नहीं","1 – 2 बार","3 या ज़्यादा बार"]],
+  ["spend","सबसे ज़्यादा खर्च किस पर?",["ऑनलाइन शॉपिंग","बिल और राशन","पेट्रोल","यात्रा"]]],
+ pick:"कृपया ऊपर के सभी सवालों के जवाब दें।",
+ chance:"नॉर्मल क्रेडिट कार्ड मिलने का चांस",lv:["कम","ठीक-ठाक","अच्छा","बहुत अच्छा"],
+ whyH:"बैंक मना क्यों कर सकता है",noIssue:"कोई बड़ी दिक्कत नहीं मिली। बैंक आपको भरोसेमंद ग्राहक मानेंगे।",
+ r:{inc0:["आमदनी ज़्यादातर बैंकों की न्यूनतम सीमा से कम है","कई नॉर्मल कार्ड के लिए लगभग ₹15,000–25,000 महीना या ज़्यादा चाहिए।"],
+    inc1:["आमदनी कम सीमा पर है","कुछ कार्ड मिल जाएंगे, प्रीमियम कार्ड आमतौर पर नहीं।"],
+    noproof:["नियमित आय का सबूत नहीं","बैंक सैलरी स्लिप या ITR मांगते हैं। इसके बिना नॉर्मल कार्ड मिलना मुश्किल है।"],
+    self:["बिज़नेस वालों को ITR चाहिए","बैंक आमतौर पर 1–2 साल का ITR मांगते हैं।"],
+    nohist:["क्रेडिट हिस्ट्री नहीं है","कोई लोन या कार्ड नहीं होने से बैंक नहीं जान पाता कि आप कैसे चुकाते हैं। पहली बार रिजेक्ट होने की यही सबसे आम वजह है।"],
+    low:["CIBIL स्कोर कम है","650 से कम स्कोर को जोखिम माना जाता है। ज़्यादातर बैंक मना कर देते हैं।"],
+    mid:["CIBIL स्कोर औसत है","650–749 पर कुछ कार्ड मिलते हैं। 750+ पर सबसे अच्छे कार्ड।"],
+    unk:["CIBIL स्कोर पता नहीं","पहले मुफ़्त में चेक करें, ताकि पता चले आप कहाँ हैं।"],
+    miss1:["हाल में पेमेंट छूटी","एक भी लेट EMI या बिल स्कोर को महीनों तक नीचे रखता है।"],
+    miss2:["कई पेमेंट छूटीं या लोन सेटल हुआ","बैंक इसे बड़ा जोखिम मानते हैं। पहले इसे ठीक करें।"],
+    apps1:["हाल में अप्लाई किया","हर एप्लीकेशन आपकी रिपोर्ट में दिखती है और स्कोर थोड़ा घटाती है।"],
+    apps2:["बहुत ज़्यादा एप्लीकेशन","कम समय में 3 या ज़्यादा अप्लाई करना बैंकों को ठीक नहीं लगता। 6 महीने तक अप्लाई न करें।"]},
+ recH:"अभी कौन से कार्ड मिल सकते हैं",apply:"अभी अप्लाई करें",tryAlso:"यह भी ट्राई कर सकते हैं:",allH:"सभी कार्ड",allS:"कार्ड की तुलना करें और ऑनलाइन अप्लाई करें। 100% ऑनलाइन, कम कागज़।",
+ fdBack:"आसान बैकअप विकल्प:",
+ offerNote:"फायदे कार्ड ऑफ़र के अनुसार; नियम और शर्तें लागू।",
+ later:"नीचे दिया प्लान 6 महीने फॉलो करने के बाद नॉर्मल कार्ड के लिए अप्लाई करें।",
+ good:"आप नॉर्मल कार्ड के लिए अप्लाई कर सकते हैं। अपने खर्च के हिसाब से कार्ड चुनें।",
+ planH:"आपका 6 महीने का CIBIL प्लान",
+ plan:[["पहला हफ़्ता","अपनी मुफ़्त CIBIL रिपोर्ट देखें। कोई गलत एंट्री हो तो शिकायत करें।"],["पहला महीना","FD वाला कार्ड लें और उस पर एक छोटा बिल डालें, जैसे मोबाइल रिचार्ज।"],["हर महीने","कार्ड लिमिट का 30% से कम इस्तेमाल करें और ड्यू डेट से पहले पूरा बिल भरें। ऑटोपे चालू करें।"],["1–6 महीने","कोई नया कार्ड या लोन अप्लाई न करें। पुराने बकाया पहले चुकाएं।"],["छठा महीना","स्कोर दोबारा देखें। 700+ होने पर नॉर्मल कार्ड के लिए अप्लाई करें।"]],
+ tipH:"स्कोर ऊंचा रखें",tip:"हर महीने पूरा बिल समय पर भरें, लिमिट का 30% से कम इस्तेमाल करें, और एक साथ कई कार्ड के लिए अप्लाई न करें।"}
+};
+const L=()=>T[lang];
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const TABS=["check","cards","emi","sip","fd","tax","salary"];
+function drawNav(){$("nav").innerHTML=TABS.map(id=>`<a href="#${id}" data-id="${id}">${L().tabs[id]}</a>`).join("");mark()}
+function cur(){const h=location.hash.slice(1);return TABS.includes(h)||h==="privacy"?h:"check"}
+function mark(){const id=cur();document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.id===id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+function show(){const id=cur();document.querySelectorAll("section.calc").forEach(s=>s.classList.toggle("on",s.id===id));mark()}
+addEventListener("hashchange",show);
+
+function drawForm(){
+  const keep={};document.querySelectorAll("#qf input:checked").forEach(i=>keep[i.name]=i.value);
+  $("qf").innerHTML=L().q.map(q=>{const opts=q.length===4?q[3]:q[2],hint=q.length===4?`<small>${q[2]}</small>`:"";
+    return `<fieldset><legend>${q[1]}${hint}</legend><div class="chips">${opts.map((o,i)=>`<label class="chip"><input type="radio" id="q-${q[0]}-${i}" name="${q[0]}" value="${i}"${keep[q[0]]==i?" checked":""}>${o}</label>`).join("")}</div></fieldset>`}).join("");
+}
+function ans(){const a={};for(const q of L().q){const c=document.querySelector(`#qf input[name=${q[0]}]:checked`);if(!c)return null;a[q[0]]=+c.value}return a}
+function cardBox(k){const c=CARDLIST[k]?.[lang],u=LINKS[k];if(!c||!u)return"";const t=L();
+  return `<div class="offer"><b>${c[0]}</b><p style="margin:4px 0 0">${c[1]}</p>${c[2].length?`<ul>${c[2].map(p=>`<li>${p}</li>`).join("")}</ul>`:""}<a class="cta" href="${esc(u)}" rel="noopener">${t.apply}</a></div>`}
+function drawAll(){$("allH").textContent=L().allH;$("allS").textContent=L().allS;$("allList").innerHTML=["first","sbi","pixel","idfc","salaryse","axis","hdfcbiz"].map(cardBox).join("")+`<p class="note">${L().offerNote}</p>`}
+let checked=false;
+function check(scroll){
+  const a=ans(),t=L();
+  if(!a){$("ckOut").innerHTML=`<div class="res">${t.pick}</div>`;return}
+  checked=true;
+  const R=[];const add=(k,sev)=>R.push([k,sev]);
+  if(a.inc===0)add("inc0",2);else if(a.inc===1)add("inc1",1);
+  if(a.work>=2)add("noproof",2);else if(a.work===1)add("self",1);
+  if(a.cibil===0)add("nohist",2);else if(a.cibil===1)add("low",2);else if(a.cibil===2)add("mid",1);else if(a.cibil===4)add("unk",1);
+  if(a.miss===1)add("miss1",2);else if(a.miss===2)add("miss2",2);
+  if(a.apps===1)add("apps1",1);else if(a.apps===2)add("apps2",2);
+  const sev=R.filter(r=>r[1]===2).length,mild=R.length-sev;
+  const lvl=sev>=2?0:sev===1?(mild?0:1):mild>=2?1:mild===1?2:3;
+  const col=["var(--bad)","var(--accent)","#7fd3ab","var(--g)"][lvl];
+  const box=k=>cardBox(k);
+  const BY=[["sbi","pixel"],["pixel","idfc"],["idfc","axis"],["salaryse","idfc"]][a.spend];
+  let rec;
+  if(lvl===0)rec=box("first")+`<p class="note">${t.later}</p>`;
+  else if(lvl===1)rec=box("first")+`<p class="note" style="margin-bottom:0">${t.tryAlso}</p>`+box("idfc")+`<p class="note">${t.later}</p>`;
+  else{const ks=[...(a.work===1?["hdfcbiz"]:[]),...BY].slice(0,a.work===1?3:2);rec=`<p style="margin:4px 0">${t.good}</p>`+ks.map(box).join("")+`<p class="note" style="margin-bottom:0">${t.fdBack}</p>`+box("first")}
+  const plan=lvl<=2?`<h3>${t.planH}</h3><ol class="plan">${t.plan.map(p=>`<li><span>${p[0]}</span><div>${p[1]}</div></li>`).join("")}</ol>`:`<h3>${t.tipH}</h3><p style="margin:4px 0">${t.tip}</p>`;
+  $("ckOut").innerHTML=`<div class="res" id="ckRes">${t.chance}<div class="lvl" style="color:${col}">${t.lv[lvl]}</div><div class="meter">${[0,1,2,3].map(i=>`<i style="${i<=lvl?`background:${col}`:""}"></i>`).join("")}</div>
+  <h3>${t.whyH}</h3>${R.length?`<ul class="why">${R.map(([k,s])=>`<li style="--c:${s===2?"var(--bad)":"var(--accent)"}"><b>${t.r[k][0]}</b>${t.r[k][1]}</li>`).join("")}</ul>`:`<p style="margin:4px 0">${t.noIssue}</p>`}
+  <h3>${t.recH}</h3>${rec}${plan}</div>`;
+  if(scroll)$("ckRes").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("goBtn").addEventListener("click",()=>check(true));
+$("qf").addEventListener("change",()=>{if(checked)check(false)});
+
+function setLang(l){lang=l;try{localStorage.setItem("pc-lang",l)}catch(e){}
+  document.documentElement.lang=l;$("lgEn").setAttribute("aria-pressed",l==="en");$("lgHi").setAttribute("aria-pressed",l==="hi");
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L()[e.dataset.t]);
+  drawNav();drawForm();drawAll();if(checked)check(false);}
+$("lgEn").addEventListener("click",()=>setLang("en"));
+$("lgHi").addEventListener("click",()=>setLang("hi"));
+
+function emi(){
+  const P=num("emiP"),r=num("emiR")/1200,n=Math.round(num("emiN")*12);
+  if(!P||!n){$("emiOut").innerHTML="Enter loan amount and tenure.";return}
+  const e=r?P*r*(1+r)**n/((1+r)**n-1):P/n, tot=e*n, int=tot-P;
+  $("emiOut").innerHTML=`Your monthly EMI<div class="big">${inr(e)}</div><div class="rows">${row("Loan amount",inr(P))+row("Total interest",inr(int))+row("Total you pay",inr(tot))+row("Number of EMIs",n)}</div>${bar([["Principal",P,G],["Interest",int,A]])}`;
+}
+function sip(){
+  const P=num("sipP"),i=num("sipR")/1200,y=Math.round(num("sipN")),s=num("sipS")/100;
+  let v=0,inv=0,m=P;
+  for(let k=0;k<y*12;k++){if(k&&k%12===0)m*=1+s;v=(v+m)*(1+i);inv+=m}
+  $("sipOut").innerHTML=`Value after ${y} years<div class="big">${inr(v)}</div><div class="rows">${row("You invest",inr(inv))+row("Estimated gain",inr(v-inv))}</div>${bar([["Invested",inv,G],["Gain",v-inv,A]])}<p class="note">Mutual fund returns are not fixed; this uses the rate you entered.</p>`;
+}
+let fdType="fd";
+document.querySelectorAll("#fd .seg button").forEach(b=>b.addEventListener("click",()=>{fdType=b.dataset.t;document.querySelectorAll("#fd .seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("fdPL").textContent=fdType==="fd"?"Deposit amount (₹)":"Monthly deposit (₹)";fd()}));
+function fd(){
+  const P=num("fdP"),r=num("fdR")/100,t=num("fdN");let mat,inv;
+  if(fdType==="fd"){mat=P*(1+r/4)**(4*t);inv=P}
+  else{const n=Math.round(t*12);mat=0;for(let k=0;k<n;k++)mat+=P*(1+r/4)**(4*(n-k)/12);inv=P*n}
+  $("fdOut").innerHTML=`Maturity amount<div class="big">${inr(mat)}</div><div class="rows">${row(fdType==="fd"?"Deposit":"Total deposited",inr(inv))+row("Interest earned",inr(mat-inv))}</div>${bar([["Deposit",inv,G],["Interest",mat-inv,A]])}<p class="note">Interest on FD/RD is taxable. Senior citizens usually get about 0.5% more.</p>`;
+}
+function slabTax(x,sl){let t=0,prev=0;for(const [lim,rate] of sl){if(x>prev){t+=(Math.min(x,lim)-prev)*rate}prev=lim}return t}
+const NEW=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+const OLD=[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
+function sur(t,inc,isNew){const r=inc>20000000?(isNew?.25:(inc>50000000?.37:.25)):inc>10000000?.15:inc>5000000?.10:0;return t*r}
+function newTax(sal){
+  const ti=Math.max(0,sal-75000);let t=slabTax(ti,NEW);
+  if(ti<=1200000)t=0;else t=Math.min(t,ti-1200000);
+  t+=sur(t,ti,true);return{ti,t:t*1.04};
+}
+function oldTax(sal,ded){
+  const ti=Math.max(0,sal-50000-ded);let t=slabTax(ti,OLD);
+  if(ti<=500000)t=0;t+=sur(t,ti,false);return{ti,t:t*1.04};
+}
+function tax(){
+  const S=num("txS"),ded=Math.min(num("tx80c"),150000)+num("tx80d")+num("txOth");
+  const n=newTax(S),o=oldTax(S,ded),best=n.t<=o.t?"new":"old",save=Math.abs(n.t-o.t);
+  $("txOut").innerHTML=`${save<1?"Both regimes give the same tax":`<span class="win">${best==="new"?"New":"Old"} regime saves ${inr(save)}</span>`}
+  <div class="cmp"><div>New regime<div class="big">${inr(n.t)}</div><small>Taxable: ${inr(n.ti)}</small></div><div>Old regime<div class="big">${inr(o.t)}</div><small>Taxable: ${inr(o.ti)}</small></div></div>
+  <div class="rows" style="margin-top:12px">${row("Monthly tax (best regime)",inr(Math.min(n.t,o.t)/12))+row("Deductions used in old regime",inr(ded))}</div>
+  <p class="note">Includes standard deduction (₹75,000 new, ₹50,000 old), Section 87A rebate (tax-free up to ₹12 lakh taxable in new regime) and 4% cess. Surcharge is approximate.</p>`;
+}
+function salary(){
+  const C=num("slC"),basic=C*num("slB")/100,pf=$("slPF").value==="1"?basic*.12:0;
+  const gross=C-pf, t=newTax(gross).t, pt=num("slPT")*12;
+  const inhand=gross-pf-t-pt;
+  $("slOut").innerHTML=`Monthly in-hand salary<div class="big">${inr(inhand/12)}</div><div class="rows">${row("Gross salary / month",inr(gross/12))+row("Your PF / month",inr(pf/12))+row("Income tax / month",inr(t/12))+row("Professional tax / month",inr(pt/12))}</div>${bar([["In-hand",inhand,G],["PF (yours + employer)",pf*2,M],["Taxes",t+pt,A]])}<p class="note">Employer PF is part of CTC, so it is removed before gross salary. Actual payslips may differ.</p>`;
+}
+
+const RUN={emi,sip,fd,tax,salary};
+for(const [k,f] of Object.entries(RUN))document.querySelectorAll(`#${k} input,#${k} select`).forEach(e=>e.addEventListener("input",f));
+setLang(lang);show();Object.values(RUN).forEach(f=>f());
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
